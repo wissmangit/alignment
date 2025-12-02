@@ -1,0 +1,450 @@
+const CACHE_NAME = 'dial-gauge-v1';
+const urlsToCache = [
+    '/',
+    '/index.html',
+    '/css/styles.css',
+    '/js/calculator.js',
+    '/manifest.json'
+];
+
+// Install service worker
+self.addEventListener('install', event => {
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+            .then(cache => {
+                console.log('Opened cache');
+                return cache.addAll(urlsToCache);
+            })
+    );
+});
+
+// Cache and return requests
+self.addEventListener('fetch', event => {
+    event.respondWith(
+        caches.match(event.request)
+            .then(response => {
+                if (response) {
+                    return response;
+                }
+                return fetch(event.request);
+            }
+            )
+    );
+});
+
+// Update service worker
+self.addEventListener('activate', event => {
+    const cacheWhitelist = [CACHE_NAME];
+    event.waitUntil(
+        caches.keys().then(cacheNames => {
+            return Promise.all(
+                cacheNames.map(cacheName => {
+                    if (cacheWhitelist.indexOf(cacheName) === -1) {
+                        return caches.delete(cacheName);
+                    }
+                })
+            );
+        })
+    );
+});
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>Dial Gauge Alignment</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 6v6l4 2" />
+                </svg>
+            </div>
+            <h1>Dial Gauge Alignment</h1>
+            <p class="subtitle">Enter readings for Radial & Axial measurements</p>
+        </header>
+
+        <!-- RADIAL Gauge -->
+        <div class="dial-section">
+            <div class="section-title">RADIAL</div>
+            <div class="dial-gauge-container">
+                <!-- Top Input -->
+                <div class="input-position top">
+                    <input type="text" inputmode="decimal" id="radial-top" placeholder="0.00" value="0.15"
+                        class="dial-input">
+                </div>
+
+                <!-- Right Input -->
+                <div class="input-position right">
+                    <input type="text" inputmode="decimal" id="radial-right" placeholder="0.00" value="0.08"
+                        class="dial-input">
+                </div>
+
+                <!-- Bottom Input -->
+                <div class="input-position bottom">
+                    <input type="text" inputmode="decimal" id="radial-bottom" placeholder="0.00" value="-0.05"
+                        class="dial-input">
+                </div>
+
+                <!-- Left Input -->
+                <div class="input-position left">
+                    <input type="text" inputmode="decimal" id="radial-left" placeholder="0.00" value="-0.12"
+                        class="dial-input">
+                </div>
+
+                <!-- Center Circle (Visual) -->
+                <div class="dial-circle">
+                    <svg viewBox="0 0 200 200" class="dial-svg">
+                        <!-- Main Circle -->
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="2" />
+
+                        <!-- Crosshairs -->
+                        <line x1="100" y1="20" x2="100" y2="180" stroke="currentColor" stroke-width="1.5" />
+                        <line x1="20" y1="100" x2="180" y2="100" stroke="currentColor" stroke-width="1.5" />
+
+                        <!-- Center Dot -->
+                        <circle cx="100" cy="100" r="4" fill="currentColor" />
+
+                        <!-- Clockwise Arrow (curved arc with arrowhead) -->
+                        <path d="M 150 70 A 50 50 0 0 1 170 120" fill="none" stroke="currentColor" stroke-width="2.5"
+                            stroke-linecap="round" />
+                        <!-- Arrowhead -->
+                        <path d="M 170 120 L 165 112 L 175 115 Z" fill="currentColor" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- AXIAL Gauge -->
+        <div class="dial-section">
+            <div class="section-title">AXIAL</div>
+            <div class="dial-gauge-container">
+                <!-- Top Input -->
+                <div class="input-position top">
+                    <input type="text" inputmode="decimal" id="axial-top" placeholder="0.00" value="0.20"
+                        class="dial-input">
+                </div>
+
+                <!-- Right Input -->
+                <div class="input-position right">
+                    <input type="text" inputmode="decimal" id="axial-right" placeholder="0.00" value="0.10"
+                        class="dial-input">
+                </div>
+
+                <!-- Bottom Input -->
+                <div class="input-position bottom">
+                    <input type="text" inputmode="decimal" id="axial-bottom" placeholder="0.00" value="0.35"
+                        class="dial-input">
+                </div>
+
+                <!-- Left Input -->
+                <div class="input-position left">
+                    <input type="text" inputmode="decimal" id="axial-left" placeholder="0.00" value="0.25"
+                        class="dial-input">
+                </div>
+
+                <!-- Center Circle (Visual) -->
+                <div class="dial-circle">
+                    <svg viewBox="0 0 200 200" class="dial-svg">
+                        <!-- Main Circle -->
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="2" />
+
+                        <!-- Crosshairs -->
+                        <line x1="100" y1="20" x2="100" y2="180" stroke="currentColor" stroke-width="1.5" />
+                        <line x1="20" y1="100" x2="180" y2="100" stroke="currentColor" stroke-width="1.5" />
+
+                        <!-- Center Dot -->
+                        <circle cx="100" cy="100" r="4" fill="currentColor" />
+
+                        <!-- Clockwise Arrow (curved arc with arrowhead) -->
+                        <path d="M 150 70 A 50 50 0 0 1 170 120" fill="none" stroke="currentColor" stroke-width="2.5"
+                            stroke-linecap="round" />
+                        <!-- Arrowhead -->
+                        <path d="M 170 120 L 165 112 L 175 115 Z" fill="currentColor" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Parameters -->
+        <div class="config-section">
+            <div class="config-header">
+                <h2>Configuration Parameters</h2>
+            </div>
+            <div class="config-grid">
+                <div class="config-input-group">
+                    <label for="coupling-diameter">
+                        <span class="config-label">Coupling Diameter (mm)</span>
+                    </label>
+                    <input type="text" inputmode="decimal" id="coupling-diameter" placeholder="100" value="100"
+                        class="config-input">
+                </div>
+
+                <div class="config-input-group">
+                    <label for="distance-first-shim">
+                        <span class="config-label">Distance to First Shim (mm)</span>
+                    </label>
+                    <input type="text" inputmode="decimal" id="distance-first-shim" placeholder="50" value="50"
+                        class="config-input">
+                </div>
+
+                <div class="config-input-group">
+                    <label for="distance-second-shim">
+                        <span class="config-label">Distance to Second Shim (mm)</span>
+                    </label>
+                    <input type="text" inputmode="decimal" id="distance-second-shim" placeholder="150" value="150"
+                        class="config-input">
+                </div>
+            </div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculateAlignment()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <polyline points="9 11 12 14 22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+            Calculate Alignment
+        </button>
+
+        <div id="results" class="results-container" style="display: none;">
+            <div class="results-header">
+                <h2>Results</h2>
+                <div class="status-badge" id="status-badge">
+                    <span class="status-dot"></span>
+                    <span id="status-text">Calculating...</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <h3>Radial (Concentricity)</h3>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="result-label">Vertical TIR (Top ↔ Bottom)</span>
+                        <span class="result-value" id="radial-vertical-tir">0.00 mm</span>
+                        <span class="result-direction" id="radial-vertical-direction"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Horizontal TIR (Left ↔ Right)</span>
+                        <span class="result-value" id="radial-horizontal-tir">0.00 mm</span>
+                        <span class="result-direction" id="radial-horizontal-direction"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <h3>Axial (Angularity) using Dial Gauge</h3>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="result-label">Vertical TIR (Top ↔ Bottom)</span>
+                        <span class="result-value" id="axial-vertical-tir">0.00 mm</span>
+                        <span class="result-direction" id="axial-vertical-direction"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Horizontal TIR (Left ↔ Right)</span>
+                        <span class="result-value" id="axial-horizontal-tir">0.00 mm</span>
+                        <span class="result-direction" id="axial-horizontal-direction"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <h3>Axial (Angularity) using Wedges</h3>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="result-label">Vertical TIR (Top ↔ Bottom)</span>
+                        <span class="result-value" id="wedges-vertical-tir">0.00 mm</span>
+                        <span class="result-direction" id="wedges-vertical-direction"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Horizontal TIR (Right ↔ Left)</span>
+                        <span class="result-value" id="wedges-horizontal-tir">0.00 mm</span>
+                        <span class="result-direction" id="wedges-horizontal-direction"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Axial Method Selection -->
+            <div class="method-selection result-card">
+                <h3>Select Axial Method for Correction</h3>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="axial-method" value="dial" checked onchange="calculateAlignment()">
+                        <span class="radio-custom"></span>
+                        Use Dial Gauge Values
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="axial-method" value="wedge" onchange="calculateAlignment()">
+                        <span class="radio-custom"></span>
+                        Use Wedges Values
+                    </label>
+                </div>
+            </div>
+
+            <!-- Corrections Results -->
+            <div class="result-card">
+                <h3>Axial & Total Corrections</h3>
+                <div class="result-grid">
+                    <div class="shim-section">
+                        <h4>Vertical Correction</h4>
+                        <div class="result-item">
+                            <span class="result-label">First Shim (Axial)</span>
+                            <span class="result-value" id="shim1-vertical">0.00 mm</span>
+                        </div>
+                        <div class="result-item highlight">
+                            <span class="result-label">First Shim (Total)</span>
+                            <span class="result-value" id="shim1-total-vertical">0.00 mm</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Second Shim (Axial)</span>
+                            <span class="result-value" id="shim2-vertical">0.00 mm</span>
+                        </div>
+                        <div class="result-item highlight">
+                            <span class="result-label">Second Shim (Total)</span>
+                            <span class="result-value" id="shim2-total-vertical">0.00 mm</span>
+                        </div>
+                    </div>
+
+                    <div class="shim-section">
+                        <h4>Horizontal Correction</h4>
+                        <div class="result-item">
+                            <span class="result-label">First Shim (Axial)</span>
+                            <span class="result-value" id="shim1-horizontal">0.00 mm</span>
+                        </div>
+                        <div class="result-item highlight">
+                            <span class="result-label">First Shim (Total)</span>
+                            <span class="result-value" id="shim1-total-horizontal">0.00 mm</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Second Shim (Axial)</span>
+                            <span class="result-value" id="shim2-horizontal">0.00 mm</span>
+                        </div>
+                        <div class="result-item highlight">
+                            <span class="result-label">Second Shim (Total)</span>
+                            <span class="result-value" id="shim2-total-horizontal">0.00 mm</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/calculator.js"></script>
+</body>
+
+</html>
+{
+    "name": "Dial Gauge Alignment",
+    "short_name": "Alignment",
+    "description": "Dial gauge alignment calculator for radial and axial measurements",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#1a1a2e",
+    "theme_color": "#1a1a2e",
+    "orientation": "portrait",
+    "icons": [
+        {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
+# Dial Gauge Alignment App - README
+
+## Overview
+
+A mobile-optimized Progressive Web App (PWA) for recording and analyzing dial gauge measurements for shaft/coupling alignment.
+
+## Features
+
+- 📊 **Dual Dial Gauges**: Radial (concentricity) and Axial (angularity)
+- 🎯 **4-Point Measurement**: Top, Right, Bottom, Left positions
+- 📱 **Mobile-First Design**: Optimized for Android devices
+- 💜 **Premium UI**: Dark theme with gradient effects
+- 📴 **Offline Support**: Works without internet connection
+- 📲 **Installable**: Add to home screen as native app
+- ⚡ **Fast & Lightweight**: No external dependencies
+
+## Quick Start
+
+### Desktop Testing
+1. Open `index.html` in your browser
+2. Enter readings in the dial gauge inputs
+3. Click "Calculate Alignment"
+
+### Android Installation
+
+**Local Testing:**
+```bash
+# Start local server
+python -m http.server 8000
+
+# On Android browser, visit:
+http://[your-computer-ip]:8000
+```
+
+**Deploy Online:**
+- Deploy to GitHub Pages, Netlify, or Vercel
+- Open URL on Android
+- Tap menu → "Add to Home Screen"
+
+## File Structure
+
+```
+alignment-calculator-app/
+├── index.html          # Main application
+├── css/
+│   └── styles.css      # Styling
+├── js/
+│   └── calculator.js   # Logic
+├── manifest.json       # PWA config
+├── sw.js              # Service worker
+└── icon-*.png         # App icons
+```
+
+## Calculations
+
+- **Average**: Mean of 4 readings
+- **Range**: Max - Min
+- **TIR** (Total Indicated Reading): Same as range
+
+## Status Indicators
+
+- 🟢 **Excellent**: < 0.05mm
+- 🟢 **Good**: < 0.15mm  
+- 🟡 **Acceptable**: < 0.30mm
+- 🔴 **Poor**: > 0.30mm
+
+## Browser Support
+
+- ✅ Chrome (recommended)
+- ✅ Firefox
+- ✅ Safari
+- ✅ Edge
+
+## License
+
+Free to use and modify.
+
+---
+
+**Built with ❤️ for precision alignment work**
